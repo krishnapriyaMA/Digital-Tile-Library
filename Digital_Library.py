@@ -7,6 +7,7 @@ from PIL import Image
 from sklearn.metrics.pairwise import cosine_similarity
 import pickle
 from tiles_db import initialize_database
+from test_similarity_dino import get_embedding
 
 # ---------------- SESSION ----------------
 
@@ -26,7 +27,8 @@ if "menu" not in st.session_state:
 
 # ---------------- CONFIG ----------------
 
-SIMILARITY_THRESHOLD = 0.95
+SIMILARITY_THRESHOLD = 0.94
+
 UPLOAD_FOLDER = "uploads"
 APPROVED_FOLDER = "tile_images"
 DB_PATH = "data/tiles.db"
@@ -57,7 +59,7 @@ model, preprocess = load_model()
 initialize_database()
 
 # ---------------- EMBEDDING ----------------
-def crop_center(image, crop_ratio=0.7):
+def crop_center(image, crop_ratio=0.8):
 
     width, height = image.size
 
@@ -74,20 +76,6 @@ def crop_center(image, crop_ratio=0.7):
     bottom = top + new_height
 
     return image.crop((left, top, right, bottom))
-
-def get_embedding(image):
-
-    image = crop_center(image)   # focus on pattern
-
-    image_tensor = preprocess(image).unsqueeze(0).to(device)
-
-    with torch.no_grad():
-
-        embedding = model.encode_image(image_tensor)
-
-        embedding /= embedding.norm(dim=-1, keepdim=True)
-
-    return embedding.cpu().numpy().flatten()
 
 # ---------------- DATABASE ----------------
 
@@ -321,108 +309,110 @@ if menu == "Add New Tile":
 
         st.session_state.similarity_checked = True
 
+        temp_path = os.path.join(UPLOAD_FOLDER,uploaded_file.name)
+
+        st.session_state.uploaded_image.save(temp_path)
+
         st.session_state.new_embedding = get_embedding(
-            st.session_state.uploaded_image
-        )
+   st.session_state.uploaded_image
+)
 
     # ---------- RUN SIMILARITY ----------
+        if st.session_state.similarity_checked:
+            new_embedding = st.session_state.new_embedding
 
-    if st.session_state.similarity_checked:
+            rows = get_all_tiles()
 
-        new_embedding = st.session_state.new_embedding
+            similar_tiles = []
 
-        rows = get_all_tiles()
+            same_market_conflict = False
 
-        similar_tiles = []
+            for row in rows:
+                existing_market = row[3]
 
-        same_market_conflict = False
+                image_path = row[8]
 
-        for row in rows:
+                embedding_blob = row[9]
 
-            existing_market = row[3]
-
-            image_path = row[8]
-
-            embedding_blob = row[9]
-
-            stored_embedding = pickle.loads(
-                embedding_blob
-            )
-
-            score = cosine_similarity(
-                new_embedding.reshape(1,-1),
-                stored_embedding.reshape(1,-1)
-            )[0][0]
-
-            print("Similarity:", score)
-
-            if score >= SIMILARITY_THRESHOLD:
-
-                similar_tiles.append(
-                    (
-                        row[2],
-                        existing_market,
-                        score,
-                        image_path
-                    )
+                stored_embedding = pickle.loads(
+                    embedding_blob
                 )
 
-                if existing_market == market:
+                score = cosine_similarity(
+                    new_embedding.reshape(1,-1),
+                    stored_embedding.reshape(1,-1)
+                )[0][0]
 
-                    same_market_conflict = True
+                print(f"{tile_name}  <-->  "f"{row[2]}  |  Similarity: {score:.4f}")
 
-        # ---------- SHOW RESULTS ----------
 
-        if similar_tiles:
+                if score >= SIMILARITY_THRESHOLD:
 
-            st.warning("Similar tiles found")
+                    similar_tiles.append(
+                        (
+                            row[2],
+                            existing_market,
+                            score,
+                            image_path
+                        )
+                    )
 
-            for name, m, score, img in similar_tiles:
+                    if existing_market == market:
 
-                col1, col2 = st.columns([1,2])
+                        same_market_conflict = True
 
-                with col1:
-                    st.image(img, width=120)
+            # ---------- SHOW RESULTS ----------
 
-                with col2:
+            if similar_tiles:
 
-                    st.write(name)
+                st.warning("Similar tiles found")
 
-                    st.write("Market:", m)
+                for name, m, score, img in similar_tiles:
 
-                    st.write("Similarity:", round(score,3))
+                    col1, col2 = st.columns([1,2])
 
-            if same_market_conflict:
+                    with col1:
+                        st.image(img, width=120)
 
-                st.error("Conflict in same market")
+                    with col2:
 
-        else:
+                        st.write(name)
 
-            st.success("No similar tiles found")
+                        st.write("Market:", m)
 
-        # ---------- APPROVE BUTTON ----------
+                        st.write("Similarity:", round(score,3))
 
-        if st.button("Approve & Insert"):
+                if same_market_conflict:
 
-            save_path = os.path.join(
-                APPROVED_FOLDER,
-                uploaded_file.name
-            )
+                    st.error("Conflict in same market")
 
-            st.session_state.uploaded_image.save(
-                save_path
-            )
+            else:
 
-            insert_tile(
-                tile_name,
-                market,
-                new_embedding,
-                save_path
-            )
+                st.success("No similar tiles found")
 
-            st.success("Tile added")
+            # ---------- APPROVE BUTTON ----------
 
-            st.session_state.similarity_checked = False
+            if st.button("Approve & Insert"):
+
+                save_path = os.path.join(
+                    APPROVED_FOLDER,
+                    uploaded_file.name
+                )
+
+                st.session_state.uploaded_image.save(
+                    save_path
+                )
+
+                insert_tile(
+                    tile_name,
+                    market,
+                    new_embedding,
+                    save_path
+                )
+
+                st.success("Tile added")
+
+                st.session_state.similarity_checked = False
 
 # ---------------- LIBRARY ----------------
 

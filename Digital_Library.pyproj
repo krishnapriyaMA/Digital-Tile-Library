@@ -31,6 +31,7 @@
     <Folder Include="tile_images\" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include=".gitignore" />
     <Content Include="tile_images\blaine_beige-decor_30x60.jpg" />
     <Content Include="tile_images\blaine_beige_30x60.jpg" />
     <Content Include="tile_images\blaine_grey-decor_30x60.jpg" />
