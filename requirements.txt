@@ -1,0 +1,18 @@
+# Core dependencies
+streamlit>=1.32.0
+torch>=2.0.0
+torchvision>=0.15.0
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# CLIP model
+open-clip-torch>=2.20.0
+
+# DINOv2 model
+transformers>=4.30.0
+
+# Machine learning utilities
+scikit-learn>=1.3.0
+
+# Database
+# sqlite3 is included with Python standard library
