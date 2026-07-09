@@ -1,45 +1,22 @@
-﻿import sqlite3
-import pickle
+﻿# check_models.py
+#import requests, os
+#from dotenv import load_dotenv
+#load_dotenv()
 
-from PIL import Image
+#key = os.environ.get("GEMINI_API_KEY")
+#r = requests.get(
+ #   f"https://generativelanguage.googleapis.com/v1beta/models?key={key}"
+#)
+#models = r.json().get("models", [])
+#for m in models:
+ #   if "generateContent" in m.get("supportedGenerationMethods", []):
 
-from test_similarity_dino import get_embedding
-
-DB_PATH = "data/tiles.db"
-
-conn = sqlite3.connect(DB_PATH)
-
-cursor = conn.cursor()
-
-cursor.execute("""
-    SELECT id, image_path
-    FROM tiles
-""")
-
-rows = cursor.fetchall()
-
-for tile_id, image_path in rows:
-
-    print("Processing:", image_path)
-
-    embedding = get_embedding(image_path)
-
-    embedding_blob = pickle.dumps(
-        embedding
-    )
-
-    cursor.execute("""
-        UPDATE tiles
-        SET embedding=?
-        WHERE id=?
-    """,
-    (
-        embedding_blob,
-        tile_id
-    ))
-
+  #      print(m["name"])
+# Inside test.py
+import sqlite3
+conn = sqlite3.connect("data/tiles.db")
+cur = conn.cursor()
+cur.execute("DELETE FROM tiles WHERE rowid = 34")
 conn.commit()
-
+print(f"Deleted {cur.rowcount} row(s)")
 conn.close()
-
-print("All embeddings converted to DINO.")

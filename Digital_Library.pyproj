@@ -23,29 +23,19 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="bulk_insert.py" />
+    <Compile Include="compare_models.py" />
     <Compile Include="Digital_Library.py" />
+    <Compile Include="gemini_checker.py" />
     <Compile Include="test.py" />
+    <Compile Include="test_similarity_dino.py" />
     <Compile Include="tiles_db.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="tile_images\" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include=".env" />
     <Content Include=".gitignore" />
-    <Content Include="tile_images\blaine_beige-decor_30x60.jpg" />
-    <Content Include="tile_images\blaine_beige_30x60.jpg" />
-    <Content Include="tile_images\blaine_grey-decor_30x60.jpg" />
-    <Content Include="tile_images\blaine_grey30x60.jpg" />
-    <Content Include="tile_images\compton-bianco_30x60.jpg" />
-    <Content Include="tile_images\compton-grey_30x60.jpg" />
-    <Content Include="tile_images\compton-sand_30x60.jpg" />
-    <Content Include="tile_images\getty-beige_30x60.jpg" />
-    <Content Include="tile_images\getty-grey_30x60.jpg" />
-    <Content Include="tile_images\gravatas_30x90.jpg" />
-    <Content Include="tile_images\gravatas_decor_30x90.jpg" />
-    <Content Include="tile_images\pavo_beige_30x60.jpg" />
-    <Content Include="tile_images\pavo_grey_30x60.jpg" />
-    <Content Include="tile_images\pavo_silver_30x60.jpg" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in
