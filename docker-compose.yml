@@ -1,0 +1,19 @@
+services:
+  tile-library:
+    build: .
+
+    container_name: tile-library
+
+    ports:
+      - "8501:8501"
+
+    volumes:
+      - ./uploads:/app/uploads
+      - ./tile_images:/app/tile_images
+      - ./data:/app/data
+
+    env_file:
+      - .env
+
+    restart: unless-stopped
+  
