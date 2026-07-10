@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+venv/
+env/
+ENV/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Project specific
+*.pyproj
+*.pyproj.user
+*.slnx
+*.sln
+
+# Documentation
+README.md
+*.md
+
+# Testing & Development
+test*.py
+compare_models.py
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
