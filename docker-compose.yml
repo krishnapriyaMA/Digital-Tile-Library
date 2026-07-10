@@ -1,0 +1,54 @@
+services:
+  tile-library:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    
+    container_name: tile-library
+    
+    ports:
+      - "8501:8501"
+    
+    volumes:
+      # Persistent data volumes
+      - ./uploads:/app/uploads
+      - ./tile_images:/app/tile_images
+      - ./data:/app/data
+    
+    environment:
+      # Override these in .env file
+      - PYTHONUNBUFFERED=1
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_SERVER_FILE_WATCHER_TYPE=none
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    
+    env_file:
+      - .env
+    
+    restart: unless-stopped
+    
+    # Resource limits (adjust based on your system)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8501/_stcore/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Network settings
+    networks:
+      - tile-network
+
+networks:
+  tile-network:
+    driver: bridge
