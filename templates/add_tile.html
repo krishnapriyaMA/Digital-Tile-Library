@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form action="/upload" method="post" enctype="multipart/form-data">
+	<div class="mb-3">
+		<label>Tile Name</label>
+		<input type="text" name="tile_name" class="form-control" required>
+	</div>
+
+	<div class="mb-3">
+		<label>Market</label>
+		<select name="market" class="form-control">
+			<option>UK</option>
+			<option>SA</option>
+			<option>EU</option>
+			<option>US</option>
+		</select>
+	</div>
+
+	<div class="mb-3">
+		<label>Upload Image</label>
+		<input type="file" name="image" class="form-control" required>
+	</div>
+
+	<button type="submit" class="btn btn-success">Upload</button>
+</form>
+
+{% endblock %}
