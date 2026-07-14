@@ -30,9 +30,9 @@ ENV/
 data/*.db-shm
 data/*.db-wal
 
-# Uploads (optional - uncomment if you don't want to track uploads)
-# uploads/
-# tile_images/
+# Ignore FAISS index files (rebuild automatically)
+data/faiss.index
+data/tile_ids.pkl
 
 # Docker
 .docker/
